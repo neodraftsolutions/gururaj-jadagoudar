@@ -1,696 +1,314 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="scroll-smooth">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Ample Visionz | Architecture & 3D Design</title>
-<meta name="description" content="Premium architecture, interior design, landscape & 3D visualization firm in Hubballi, Karnataka.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,400&family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
-<!-- Three.js for 3D Background -->
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rakshaum Medical Devices | Care Without Compromise</title>
+    
+    <!-- Tailwind CSS via CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Lucide Icons via CDN -->
+    <script src="https://unpkg.com/lucide@latest"></script>
 
-<style>
-/* ===================== DESIGN TOKENS ===================== */
-:root {
-  --bg: #0d0d0d;
-  --bg-light: #1a1a1a;
-  --bg-content: #F9F4EE;
-  --bg-content-alt: #F2E9DC;
-  --brown: #A0714F;
-  --brown-dk: #7A5438;
-  --text-light: #f4f4f4;
-  --text-dark: #2E1F12;
-  --text-dark-sec: #6B4F38;
-  --serif: 'Cormorant Garamond', serif;
-  --sans: 'DM Sans', sans-serif;
-  --mono: 'DM Mono', monospace;
-  --ease: cubic-bezier(0.77, 0, 0.175, 1);
-}
+    <!-- Custom Styles -->
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+        
+        body { 
+            font-family: 'Inter', sans-serif; 
+        }
+        
+        .glass-header { 
+            background: rgba(255, 255, 255, 0.85); 
+            backdrop-filter: blur(12px); 
+            border-bottom: 1px solid rgba(226, 232, 240, 0.6); 
+        }
+        
+        .shadow-soft { 
+            box-shadow: 0 10px 40px -10px rgba(0,0,0,0.05); 
+        }
 
-/* ===================== RESET & BASE ===================== */
-*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-html, body { width: 100vw; height: 100vh; overflow: hidden; background: var(--bg); color: var(--text-light); font-family: var(--sans); -webkit-font-smoothing: antialiased; }
-
-/* Custom Scrollbar for Content Areas */
-::-webkit-scrollbar { width: 6px; }
-::-webkit-scrollbar-track { background: transparent; }
-::-webkit-scrollbar-thumb { background: var(--brown); border-radius: 3px; }
-
-/* ===================== INTRO LOADER (A to Z Animation) ===================== */
-#loader {
-  position: fixed; inset: 0; background: #050505; z-index: 9999;
-  display: flex; flex-direction: column; align-items: center; justify-content: center;
-  transition: opacity 1s var(--ease), visibility 1s;
-}
-.loader-content { position: relative; display: inline-block; }
-.loader-text {
-  font-family: var(--serif); font-size: clamp(3rem, 8vw, 6rem); font-weight: 300;
-  letter-spacing: 0.1em; color: rgba(255,255,255,0.2); text-transform: uppercase;
-  position: relative; z-index: 2;
-}
-.loader-text span.highlight { color: var(--brown); font-weight: 400; opacity: 0; animation: fadeIn 0.5s forwards; }
-.loader-text span.highlight:nth-child(2) { animation-delay: 2.5s; }
-
-/* SVG Skyline drawing from A to Z */
-.loader-svg {
-  position: absolute; bottom: 10%; left: 0; width: 100%; height: 60%;
-  pointer-events: none; z-index: 1; overflow: visible;
-}
-.skyline-path {
-  fill: none; stroke: var(--brown); stroke-width: 2;
-  stroke-dasharray: 1000; stroke-dashoffset: 1000;
-  animation: drawSkyline 2s 0.5s cubic-bezier(0.4, 0, 0.2, 1) forwards;
-}
-@keyframes drawSkyline { to { stroke-dashoffset: 0; } }
-@keyframes fadeIn { to { opacity: 1; } }
-.loader-sub {
-  font-size: 10px; letter-spacing: 0.4em; color: var(--brown); text-transform: uppercase;
-  margin-top: 2rem; opacity: 0; animation: fadeIn 1s 2.8s forwards;
-}
-
-/* ===================== TRANSITION LAYER ===================== */
-#transition-layer {
-  position: fixed; top: 0; left: 0; width: 100%; height: 100vh;
-  background: var(--brown); z-index: 8000;
-  transform: scaleY(0); transform-origin: top;
-  transition: transform 0.8s var(--ease);
-  pointer-events: none;
-}
-
-/* ===================== VIEW MANAGER ===================== */
-.view {
-  position: absolute; top: 0; left: 0; width: 100%; height: 100vh;
-  opacity: 0; visibility: hidden; pointer-events: none;
-  overflow-y: auto; overflow-x: hidden;
-  transition: opacity 0.4s ease;
-}
-.view.active {
-  opacity: 1; visibility: visible; pointer-events: all;
-}
-
-/* ===================== HERO / HUB VIEW ===================== */
-#view-hero { background: var(--bg); overflow: hidden; }
-#webgl-container { position: absolute; inset: 0; z-index: 1; opacity: 0.6; pointer-events: none; }
-
-.hero-overlay {
-  position: absolute; inset: 0; z-index: 2;
-  display: flex; flex-direction: column; justify-content: space-between;
-  padding: 4rem 5%; background: radial-gradient(circle at center, transparent 0%, #050505 100%);
-}
-.hero-top { text-align: center; margin-top: 10vh; }
-.hero-eyebrow { font-size: 11px; letter-spacing: 0.4em; color: var(--brown); text-transform: uppercase; margin-bottom: 1rem; }
-.hero-title { font-family: var(--serif); font-size: clamp(4rem, 12vw, 10rem); font-weight: 300; line-height: 0.9; text-transform: uppercase; }
-.hero-title em { font-style: italic; color: var(--brown); }
-
-/* Bottom Navigation */
-.hub-nav {
-  display: flex; justify-content: space-between; align-items: flex-end;
-  border-top: 1px solid rgba(160,113,79,0.3); padding-top: 2rem; flex-wrap: wrap; gap: 2rem;
-}
-.hub-nav-list { display: flex; gap: 3rem; list-style: none; flex-wrap: wrap; }
-.hub-nav-link {
-  font-family: var(--sans); font-size: 12px; letter-spacing: 0.2em;
-  color: var(--text-light); text-transform: uppercase; text-decoration: none;
-  cursor: pointer; position: relative; padding-bottom: 5px; transition: color 0.3s;
-}
-.hub-nav-link::after {
-  content: ''; position: absolute; bottom: 0; left: 0; width: 100%; height: 1px;
-  background: var(--brown); transform: scaleX(0); transform-origin: right; transition: transform 0.4s var(--ease);
-}
-.hub-nav-link:hover { color: var(--brown); }
-.hub-nav-link:hover::after { transform: scaleX(1); transform-origin: left; }
-
-.hub-status { display: flex; align-items: center; gap: 10px; font-size: 11px; letter-spacing: 0.2em; color: rgba(255,255,255,0.5); text-transform: uppercase; }
-.hub-status .dot { width: 8px; height: 8px; background: #3DBD7C; border-radius: 50%; box-shadow: 0 0 10px #3DBD7C; animation: pulse 2s infinite; }
-@keyframes pulse { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.5); opacity: 0.5; } }
-
-/* ===================== CONTENT VIEWS (Common) ===================== */
-.content-view { background: var(--bg-content); color: var(--text-dark); }
-.content-wrapper { padding: 10rem 5% 5rem; max-width: 1400px; margin: 0 auto; }
-
-/* Sticky Back Button */
-.btn-back {
-  position: fixed; top: 3rem; left: 5%; z-index: 100;
-  display: inline-flex; align-items: center; gap: 10px;
-  font-family: var(--sans); font-size: 11px; letter-spacing: 0.2em; text-transform: uppercase;
-  color: var(--text-dark); text-decoration: none; cursor: pointer;
-  background: rgba(255,255,255,0.8); backdrop-filter: blur(10px);
-  padding: 1rem 1.5rem; border-radius: 30px; border: 1px solid rgba(160,113,79,0.2);
-  transition: all 0.3s;
-}
-.btn-back:hover { background: var(--brown); color: #fff; border-color: var(--brown); transform: translateX(-5px); }
-
-.page-title { font-family: var(--serif); font-size: clamp(3rem, 8vw, 6rem); font-weight: 300; line-height: 1; margin-bottom: 1rem; color: var(--text-dark); }
-.page-title em { color: var(--brown); font-style: italic; }
-.page-desc { font-size: 1.1rem; color: var(--text-dark-sec); max-width: 600px; line-height: 1.8; margin-bottom: 4rem; }
-
-/* ===================== SERVICES ===================== */
-.services-list { display: flex; flex-direction: column; border-top: 1px solid rgba(0,0,0,0.1); }
-.service-row {
-  display: flex; justify-content: space-between; align-items: center;
-  padding: 3rem 0; border-bottom: 1px solid rgba(0,0,0,0.1);
-  cursor: pointer; transition: padding 0.4s var(--ease);
-}
-.service-row:hover { padding-left: 2rem; padding-right: 2rem; background: rgba(160,113,79,0.03); }
-.serv-num { font-family: var(--mono); font-size: 1rem; color: var(--brown); }
-.serv-name { font-family: var(--serif); font-size: clamp(2rem, 5vw, 3.5rem); flex: 1; margin: 0 2rem; transition: color 0.3s; }
-.service-row:hover .serv-name { color: var(--brown); }
-.serv-desc { max-width: 300px; font-size: 0.9rem; color: var(--text-dark-sec); line-height: 1.6; opacity: 0; transform: translateY(10px); transition: all 0.4s; }
-.service-row:hover .serv-desc { opacity: 1; transform: translateY(0); }
-
-/* ===================== PROJECTS ===================== */
-.projects-gallery { display: flex; gap: 2rem; overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 2rem; scrollbar-width: none; }
-.projects-gallery::-webkit-scrollbar { display: none; }
-.proj-card { flex: 0 0 clamp(300px, 45vw, 600px); scroll-snap-align: start; cursor: pointer; }
-.proj-img-wrap { width: 100%; aspect-ratio: 4/5; overflow: hidden; background: #e0d8cf; position: relative; margin-bottom: 1.5rem; }
-.proj-img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.8s var(--ease); filter: grayscale(20%); }
-.proj-card:hover .proj-img { transform: scale(1.05); filter: grayscale(0%); }
-.proj-cat { font-size: 10px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--brown); margin-bottom: 0.5rem; }
-.proj-name { font-family: var(--serif); font-size: 2rem; color: var(--text-dark); }
-
-/* ===================== ABOUT / BEFORE & AFTER ===================== */
-.about-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 5rem; align-items: center; margin-bottom: 8rem; }
-.about-img { width: 100%; aspect-ratio: 3/4; object-fit: cover; background: #dcd3c8; }
-.about-quote { font-family: var(--serif); font-size: 2rem; color: var(--brown); font-style: italic; line-height: 1.3; margin-bottom: 2rem; border-left: 2px solid var(--brown); padding-left: 1.5rem; }
-
-.ba-slider-wrap { position: relative; overflow: hidden; width: 100%; aspect-ratio: 16/9; user-select: none; background: #000; }
-.ba-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-.ba-img-after { clip-path: inset(0 50% 0 0); }
-.ba-handle {
-  position: absolute; top: 0; bottom: 0; left: 50%; width: 2px; background: #fff; transform: translateX(-50%); z-index: 10;
-  display: flex; align-items: center; justify-content: center; cursor: ew-resize;
-}
-.ba-handle-btn { width: 40px; height: 40px; background: #fff; border-radius: 50%; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 15px rgba(0,0,0,0.3); }
-
-/* ===================== ESTIMATOR ===================== */
-.est-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 4rem; }
-.est-form { display: flex; flex-direction: column; gap: 2.5rem; }
-.est-step-label { font-size: 11px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--brown); font-weight: 600; margin-bottom: 1rem; display: block; }
-.est-options { display: flex; flex-wrap: wrap; gap: 0.8rem; }
-.est-option {
-  font-family: var(--sans); font-size: 12px; letter-spacing: 0.1em; padding: 0.8rem 1.5rem;
-  border: 1px solid rgba(160,113,79,0.3); background: transparent; color: var(--text-dark-sec);
-  cursor: pointer; transition: all 0.3s;
-}
-.est-option.active, .est-option:hover { background: var(--brown); color: #fff; border-color: var(--brown); }
-
-.est-range-wrap { margin-top: 1rem; }
-.est-range { width: 100%; height: 2px; background: rgba(160,113,79,0.3); outline: none; -webkit-appearance: none; }
-.est-range::-webkit-slider-thumb { -webkit-appearance: none; width: 20px; height: 20px; background: var(--brown); border-radius: 50%; cursor: pointer; }
-.est-range-val { font-family: var(--mono); font-size: 1.2rem; color: var(--brown); margin-bottom: 1rem; display: block; }
-
-.est-result-panel { background: var(--bg-content-alt); padding: 3rem; position: sticky; top: 10rem; }
-.est-price { font-family: var(--serif); font-size: clamp(2.5rem, 5vw, 4rem); color: var(--text-dark); line-height: 1; margin: 1rem 0; transition: all 0.3s; }
-.est-breakdown { margin: 2rem 0; padding: 1.5rem 0; border-top: 1px solid rgba(0,0,0,0.1); border-bottom: 1px solid rgba(0,0,0,0.1); }
-.est-row { display: flex; justify-content: space-between; margin-bottom: 0.8rem; font-size: 0.9rem; }
-.est-btn {
-  display: block; width: 100%; text-align: center; background: #25D366; color: #fff; text-decoration: none;
-  padding: 1rem; font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase; transition: background 0.3s;
-}
-.est-btn:hover { background: #1da855; }
-
-/* ===================== CONTACT ===================== */
-.contact-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 5rem; }
-.form-group { margin-bottom: 2rem; position: relative; }
-.form-label { font-size: 10px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--brown); margin-bottom: 0.5rem; display: block; }
-.form-input, .form-textarea {
-  width: 100%; background: transparent; border: none; border-bottom: 1px solid rgba(0,0,0,0.2);
-  padding: 1rem 0; font-family: var(--sans); font-size: 1.1rem; color: var(--text-dark);
-  transition: border-color 0.3s; outline: none;
-}
-.form-input:focus, .form-textarea:focus { border-color: var(--brown); }
-.form-textarea { min-height: 120px; resize: none; }
-.btn-submit {
-  background: var(--brown); color: #fff; border: none; padding: 1.2rem 3rem;
-  font-family: var(--sans); font-size: 12px; letter-spacing: 0.2em; text-transform: uppercase;
-  cursor: pointer; transition: background 0.3s;
-}
-.btn-submit:hover { background: var(--brown-dk); }
-
-.contact-info-block { margin-bottom: 3rem; }
-.contact-info-block h3 { font-family: var(--serif); font-size: 2rem; margin-bottom: 1rem; color: var(--brown); }
-.contact-info-block p, .contact-info-block a { font-size: 1.1rem; color: var(--text-dark-sec); text-decoration: none; line-height: 1.6; }
-
-/* ===================== RESPONSIVE ===================== */
-@media(max-width: 900px) {
-  .about-grid, .est-grid, .contact-grid { grid-template-columns: 1fr; gap: 3rem; }
-  .hub-nav { flex-direction: column; align-items: flex-start; }
-  .hub-nav-list { flex-direction: column; gap: 1.5rem; }
-  .service-row { flex-direction: column; align-items: flex-start; gap: 1rem; }
-  .service-row:hover { padding-left: 0; padding-right: 0; }
-  .serv-name { margin: 0; }
-  .serv-desc { opacity: 1; transform: none; }
-}
-</style>
+        /* Fade Up Animation Classes */
+        .fade-up {
+            opacity: 0;
+            transform: translateY(40px);
+            transition: opacity 1s ease-out, transform 1s ease-out;
+        }
+        .fade-up.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    </style>
 </head>
-<body>
+<body class="min-h-screen bg-slate-50 text-slate-800 selection:bg-sky-200 selection:text-sky-900">
 
-<!-- 1. INITIAL LOADER (A to Z Animation) -->
-<div id="loader">
-  <div class="loader-content">
-    <div class="loader-text">
-      <span class="highlight">A</span>mple Vision<span class="highlight">Z</span>
-    </div>
-    <!-- SVG skyline tracing from A to Z -->
-    <svg class="loader-svg" viewBox="0 0 1000 200" preserveAspectRatio="none">
-      <path class="skyline-path" d="M 50,150 L 150,150 L 150,80 L 250,80 L 250,120 L 350,120 L 350,50 L 500,50 L 500,100 L 650,100 L 650,40 L 800,40 L 800,140 L 950,140" />
-    </svg>
-  </div>
-  <div class="loader-sub">Designing everything in between</div>
-</div>
-
-<!-- TRANSITION OVERLAY -->
-<div id="transition-layer"></div>
-
-<!-- 2. HUB / HERO VIEW -->
-<div id="view-hero" class="view active">
-  <div id="webgl-container"></div>
-  <div class="hero-overlay">
-    <div class="hero-top">
-      <div class="hero-eyebrow">Hubballi, Karnataka · Est. 2015</div>
-      <h1 class="hero-title">Ample<br><em>Visionz</em></h1>
-    </div>
-    
-    <nav class="hub-nav">
-      <div class="hub-status">
-        <span class="dot"></span> Accepting New Projects
-      </div>
-      <ul class="hub-nav-list">
-        <li><a class="hub-nav-link" onclick="navigateTo('view-services')">Services</a></li>
-        <li><a class="hub-nav-link" onclick="navigateTo('view-portfolio')">Portfolio</a></li>
-        <li><a class="hub-nav-link" onclick="navigateTo('view-about')">About Us</a></li>
-        <li><a class="hub-nav-link" onclick="navigateTo('view-estimator')">Estimator</a></li>
-        <li><a class="hub-nav-link" onclick="navigateTo('view-contact')">Contact</a></li>
-      </ul>
-    </nav>
-  </div>
-</div>
-
-<!-- 3. SERVICES VIEW -->
-<div id="view-services" class="view content-view">
-  <a class="btn-back" onclick="navigateTo('view-hero')">← Back to Hub</a>
-  <div class="content-wrapper">
-    <h2 class="page-title">Our <em>Disciplines</em></h2>
-    <p class="page-desc">From the foundation to the final decor touch, we orchestrate spaces that resonate with purpose and beauty.</p>
-    
-    <div class="services-list">
-      <div class="service-row" onclick="navigateTo('view-contact')">
-        <span class="serv-num">01</span>
-        <span class="serv-name">Architecture Design</span>
-        <p class="serv-desc">Innovative structural designs that blend aesthetics with function for commercial and residential projects.</p>
-      </div>
-      <div class="service-row" onclick="navigateTo('view-contact')">
-        <span class="serv-num">02</span>
-        <span class="serv-name">Interior Design</span>
-        <p class="serv-desc">Curated interiors that reflect personality, purpose, and timeless elegance.</p>
-      </div>
-      <div class="service-row" onclick="navigateTo('view-contact')">
-        <span class="serv-num">03</span>
-        <span class="serv-name">Landscape Design</span>
-        <p class="serv-desc">Transforming outdoor spaces into living masterpieces with nature-inspired planning.</p>
-      </div>
-      <div class="service-row" onclick="navigateTo('view-contact')">
-        <span class="serv-num">04</span>
-        <span class="serv-name">3D Visualization</span>
-        <p class="serv-desc">Photorealistic renders and immersive walkthroughs that bring your vision to life before a single brick is laid.</p>
-      </div>
-    </div>
-  </div>
-</div>
-
-<!-- 4. PORTFOLIO VIEW -->
-<div id="view-portfolio" class="view content-view">
-  <a class="btn-back" onclick="navigateTo('view-hero')">← Back to Hub</a>
-  <div class="content-wrapper" style="max-width: 100%; padding-right: 0;">
-    <div style="padding-right: 5%;">
-      <h2 class="page-title">Selected <em>Works</em></h2>
-      <p class="page-desc">Scroll horizontally to explore our curated selection of architectural and interior design projects.</p>
-    </div>
-    
-    <div class="projects-gallery" id="hScroll">
-      <div class="proj-card">
-        <div class="proj-img-wrap"><img src="https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?auto=format&fit=crop&w=800&q=80" class="proj-img" alt="Project 1"></div>
-        <div class="proj-cat">Residential</div>
-        <div class="proj-name">Contemporary Villa</div>
-      </div>
-      <div class="proj-card">
-        <div class="proj-img-wrap"><img src="https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=800&q=80" class="proj-img" alt="Project 2"></div>
-        <div class="proj-cat">Commercial</div>
-        <div class="proj-name">Corporate Tower</div>
-      </div>
-      <div class="proj-card">
-        <div class="proj-img-wrap"><img src="https://images.unsplash.com/photo-1618221195710-dd6b41faaea6?auto=format&fit=crop&w=800&q=80" class="proj-img" alt="Project 3"></div>
-        <div class="proj-cat">Interior</div>
-        <div class="proj-name">Boutique Office</div>
-      </div>
-      <div class="proj-card">
-        <div class="proj-img-wrap"><img src="https://images.unsplash.com/photo-1584622650111-993a426fbf0a?auto=format&fit=crop&w=800&q=80" class="proj-img" alt="Project 4"></div>
-        <div class="proj-cat">Landscape</div>
-        <div class="proj-name">Zen Garden Estate</div>
-      </div>
-      <div class="proj-card" style="padding-right: 5vw;"> <!-- spacer -->
-        <div class="proj-img-wrap"><img src="https://images.unsplash.com/photo-1541888062863-7182cb053744?auto=format&fit=crop&w=800&q=80" class="proj-img" alt="Project 5"></div>
-        <div class="proj-cat">Infrastructure</div>
-        <div class="proj-name">Municipal Complex</div>
-      </div>
-    </div>
-  </div>
-</div>
-
-<!-- 5. ABOUT & BEFORE/AFTER VIEW -->
-<div id="view-about" class="view content-view">
-  <a class="btn-back" onclick="navigateTo('view-hero')">← Back to Hub</a>
-  <div class="content-wrapper">
-    <div class="about-grid">
-      <div>
-        <h2 class="page-title">The Vision<br><em>Behind It All</em></h2>
-        <div class="about-quote">"Every space tells a story — we help you write it beautifully."</div>
-        <p class="page-desc">Ar. Srinivas Habib is the founder and principal architect of Ample Visionz, bringing over a decade of rich experience across commercial, residential, and infrastructure projects throughout Karnataka.<br><br>With a deep commitment to design integrity, Srinivas leads a team that believes architecture is not merely about buildings — it is about shaping human experience, community, and legacy.</p>
-      </div>
-      <div>
-        <img src="https://images.unsplash.com/photo-1560250097-0b93528c311a?auto=format&fit=crop&w=800&q=80" alt="Ar. Srinivas Habib" class="about-img">
-      </div>
-    </div>
-
-    <h2 class="page-title" style="margin-top: 5rem;">The <em>Transformation</em></h2>
-    <p class="page-desc">Drag the slider to see how we reimagine spaces.</p>
-    
-    <div class="ba-slider-wrap" id="baSlider">
-      <img class="ba-img" src="https://images.unsplash.com/photo-1484154218962-a197022b5858?auto=format&fit=crop&w=1200&q=80" alt="Before">
-      <img class="ba-img ba-img-after" id="baAfter" src="https://images.unsplash.com/photo-1618221195710-dd6b41faaea6?auto=format&fit=crop&w=1200&q=80" alt="After">
-      <div class="ba-handle" id="baHandle">
-        <div class="ba-handle-btn">
-          <svg width="20" height="20" viewBox="0 0 20 20" fill="none"><path d="M6 10H14M4 7l-3 3 3 3M16 7l3 3-3 3" stroke="#A0714F" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <!-- Sticky Header -->
+    <header class="glass-header fixed top-0 w-full z-50 transition-all duration-300">
+        <div class="max-w-6xl mx-auto px-6 h-20 flex items-center justify-between">
+            <div class="flex items-center">
+                <img 
+                    src="WhatsApp Image 2026-03-20 at 9.55.31 PM.jpeg" 
+                    alt="Rakshaum Medical Devices Logo" 
+                    class="h-10 sm:h-12 w-auto object-contain"
+                    onerror="this.onerror=null; this.src='https://via.placeholder.com/200x60/ffffff/0f172a?text=Rakshaum+Medical';"
+                />
+            </div>
+            <nav>
+                <a href="#contact" class="text-sm font-medium text-slate-600 hover:text-sky-500 transition-colors mr-6">
+                    Contact
+                </a>
+                <a href="https://www.rakshaum.com" target="_blank" rel="noreferrer" class="bg-sky-500 hover:bg-sky-600 text-white px-5 py-2.5 rounded-full text-sm font-medium transition-all shadow-sm hover:shadow-md">
+                    Visit Website
+                </a>
+            </nav>
         </div>
-      </div>
-    </div>
-  </div>
-</div>
+    </header>
 
-<!-- 6. ESTIMATOR VIEW -->
-<div id="view-estimator" class="view content-view">
-  <a class="btn-back" onclick="navigateTo('view-hero')">← Back to Hub</a>
-  <div class="content-wrapper">
-    <div class="est-grid">
-      <div>
-        <h2 class="page-title">Design Your<br><em>Budget</em></h2>
-        <p class="page-desc">Get an instant rough estimate for your project. Adjust the parameters and we'll calculate a realistic range for you.</p>
+    <!-- Main Content -->
+    <main class="pt-32 pb-20 px-6 max-w-6xl mx-auto space-y-24 flex flex-col items-center">
         
-        <div class="est-form">
-          <div>
-            <span class="est-step-label">01. Project Type</span>
-            <div class="est-options" id="opt-type">
-              <button class="est-option active" data-val="residential">Residential</button>
-              <button class="est-option" data-val="commercial">Commercial</button>
-              <button class="est-option" data-val="interior">Interior Only</button>
+        <!-- 1. Hero Section -->
+        <section class="flex flex-col items-center text-center pt-10 md:pt-20 fade-up" style="transition-delay: 100ms;">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-sky-100 text-sky-700 font-medium text-xs tracking-wider mb-8 uppercase">
+                <i data-lucide="heart-pulse" class="w-3.5 h-3.5"></i> Medical Excellence
             </div>
-          </div>
-          <div>
-            <span class="est-step-label">02. Project Area (Sq.Ft)</span>
-            <span class="est-range-val" id="area-val">2,000 Sq.Ft</span>
-            <input type="range" class="est-range" id="area-range" min="500" max="15000" step="100" value="2000">
-          </div>
-          <div>
-            <span class="est-step-label">03. Finish Level</span>
-            <div class="est-options" id="opt-finish">
-              <button class="est-option active" data-val="standard">Standard</button>
-              <button class="est-option" data-val="premium">Premium</button>
-              <button class="est-option" data-val="luxury">Luxury</button>
+            
+            <div class="mb-6 relative">
+                <h1 class="text-5xl md:text-7xl font-bold tracking-tight text-slate-900 flex items-center justify-center gap-2">
+                    Rakshaum
+                </h1>
+                <p class="text-2xl md:text-3xl text-slate-400 font-light mt-1">
+                    Medical Devices
+                </p>
             </div>
-          </div>
-          <div>
-            <span class="est-step-label">04. Services Included</span>
-            <div class="est-options" id="opt-services">
-              <button class="est-option active" data-val="arch">Architecture</button>
-              <button class="est-option" data-val="int">Interior</button>
-              <button class="est-option" data-val="3d">3D Renders</button>
+            
+            <h2 class="text-xl md:text-2xl font-light text-slate-600 mb-10 max-w-2xl leading-relaxed">
+                Care Without <span class="font-semibold text-sky-500">Compromise</span>
+            </h2>
+            
+            <a href="https://www.rakshaum.com" target="_blank" rel="noreferrer" 
+               class="group relative inline-flex items-center justify-center gap-2 bg-slate-900 text-white px-8 py-4 rounded-full text-lg font-medium overflow-hidden transition-all hover:bg-slate-800 hover:shadow-xl hover:shadow-slate-900/20">
+                <span>Visit Official Website</span>
+                <i data-lucide="arrow-right" class="w-5 h-5 group-hover:translate-x-1 transition-transform"></i>
+            </a>
+        </section>
+
+        <!-- 2. About / Profile Section -->
+        <section class="max-w-3xl w-full mx-auto fade-up" style="transition-delay: 300ms;">
+            <div class="bg-white rounded-3xl p-8 md:p-12 shadow-soft border border-slate-100 flex flex-col md:flex-row items-center gap-8 relative overflow-hidden">
+                <!-- Decorative background element -->
+                <div class="absolute top-0 right-0 w-64 h-64 bg-sky-50 rounded-full blur-3xl -mr-20 -mt-20 opacity-50 pointer-events-none"></div>
+                
+                <div class="w-32 h-32 md:w-40 md:h-40 shrink-0 bg-slate-100 rounded-full flex items-center justify-center border-4 border-white shadow-lg relative z-10 overflow-hidden">
+                    <img 
+                        src="WhatsApp Image 2026-04-02 at 1.00.04 PM.jpeg"
+                        alt="Gururaj Jadagoudar" 
+                        class="w-full h-full object-cover rounded-full" 
+                        onerror="this.onerror=null; this.src='https://ui-avatars.com/api/?name=Gururaj+Jadagoudar&background=f1f5f9&color=64748b&size=160';" 
+                    />
+                    <div class="absolute bottom-2 right-2 w-6 h-6 bg-sky-500 rounded-full border-2 border-white flex items-center justify-center z-20">
+                        <i data-lucide="shield-check" class="w-3 h-3 text-white"></i>
+                    </div>
+                </div>
+                
+                <div class="text-center md:text-left z-10">
+                    <div class="text-sm font-bold tracking-widest text-sky-500 uppercase mb-2">Leadership</div>
+                    <h3 class="text-3xl md:text-4xl font-bold text-slate-900 mb-2">Gururaj Jadagoudar</h3>
+                    <p class="text-lg text-slate-500 font-medium mb-6">Director - Marketing</p>
+                    <button 
+                        onclick="generateVCard()"
+                        class="inline-flex items-center gap-2 text-sm font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 px-5 py-2.5 rounded-full transition-colors"
+                    >
+                        <i data-lucide="download" class="w-4 h-4"></i> Save Contact info
+                    </button>
+                </div>
             </div>
-          </div>
+        </section>
+
+        <!-- 3. Contact Section -->
+        <section id="contact" class="w-full space-y-8 fade-up" style="transition-delay: 100ms;">
+            <div class="text-center mb-12">
+                <h3 class="text-3xl font-bold text-slate-900 mb-4">Get in Touch</h3>
+                <p class="text-slate-500 max-w-xl mx-auto">We are here to provide uncompromising medical care solutions. Reach out to us through any of the channels below.</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 w-full">
+                
+                <!-- Phone & vCard Card -->
+                <button onclick="handlePhoneAction(event)" class="group text-left bg-white p-8 rounded-3xl shadow-sm hover:shadow-soft border border-slate-100 transition-all hover:-translate-y-1 relative overflow-hidden">
+                    <div class="absolute top-0 right-0 p-8 opacity-0 group-hover:opacity-100 transition-opacity">
+                        <i data-lucide="download" class="w-6 h-6 text-sky-500"></i>
+                    </div>
+                    <div class="w-14 h-14 bg-sky-50 rounded-2xl flex items-center justify-center mb-6 group-hover:bg-sky-500 transition-colors">
+                        <i data-lucide="phone" class="w-7 h-7 text-sky-500 group-hover:text-white transition-colors"></i>
+                    </div>
+                    <h4 class="text-slate-500 font-medium mb-2">Direct Phone</h4>
+                    <p class="text-2xl font-bold text-slate-900 mb-4">+91 94481 90712</p>
+                    <div class="flex items-center text-sm font-semibold text-sky-500">
+                        <span>Save contact & Call</span>
+                        <i data-lucide="chevron-right" class="w-4 h-4 ml-1"></i>
+                    </div>
+                </button>
+
+                <!-- Email Card -->
+                <a href="mailto:gururaj.jadagoudar@rakshaum.com" class="group block bg-white p-8 rounded-3xl shadow-sm hover:shadow-soft border border-slate-100 transition-all hover:-translate-y-1">
+                    <div class="w-14 h-14 bg-sky-50 rounded-2xl flex items-center justify-center mb-6 group-hover:bg-sky-500 transition-colors">
+                        <i data-lucide="mail" class="w-7 h-7 text-sky-500 group-hover:text-white transition-colors"></i>
+                    </div>
+                    <h4 class="text-slate-500 font-medium mb-2">Email Address</h4>
+                    <p class="text-lg font-bold text-slate-900 mb-4 break-all">gururaj.jadagoudar@rakshaum.com</p>
+                    <div class="flex items-center text-sm font-semibold text-sky-500">
+                        <span>Send an email</span>
+                        <i data-lucide="chevron-right" class="w-4 h-4 ml-1 group-hover:translate-x-1 transition-transform"></i>
+                    </div>
+                </a>
+
+                <!-- Website Card -->
+                <a href="https://www.rakshaum.com" target="_blank" rel="noreferrer" class="group block bg-white p-8 rounded-3xl shadow-sm hover:shadow-soft border border-slate-100 transition-all hover:-translate-y-1">
+                    <div class="w-14 h-14 bg-sky-50 rounded-2xl flex items-center justify-center mb-6 group-hover:bg-sky-500 transition-colors">
+                        <i data-lucide="globe" class="w-7 h-7 text-sky-500 group-hover:text-white transition-colors"></i>
+                    </div>
+                    <h4 class="text-slate-500 font-medium mb-2">Official Website</h4>
+                    <p class="text-xl font-bold text-slate-900 mb-4">www.rakshaum.com</p>
+                    <div class="flex items-center text-sm font-semibold text-sky-500">
+                        <span>Visit website</span>
+                        <i data-lucide="chevron-right" class="w-4 h-4 ml-1 group-hover:translate-x-1 transition-transform"></i>
+                    </div>
+                </a>
+
+                <!-- Address Card -->
+                <a href="https://maps.google.com/?q=Rakshaum+Medical+Devices+Hubballi+581207" target="_blank" rel="noreferrer" class="group block bg-white p-8 rounded-3xl shadow-sm hover:shadow-soft border border-slate-100 transition-all hover:-translate-y-1">
+                    <div class="w-14 h-14 bg-sky-50 rounded-2xl flex items-center justify-center mb-6 group-hover:bg-sky-500 transition-colors">
+                        <i data-lucide="map-pin" class="w-7 h-7 text-sky-500 group-hover:text-white transition-colors"></i>
+                    </div>
+                    <h4 class="text-slate-500 font-medium mb-2">Headquarters</h4>
+                    <p class="text-base font-medium text-slate-900 mb-4 leading-relaxed">
+                        Rakshaum Medical Devices Pvt Ltd<br/>
+                        S. No: 15/5, 4 & 7, Plot 409,<br/>
+                        Pune Bangalore Road, Tirumalakoppa,<br/>
+                        Hubballi - 581207, Karnataka, India
+                    </p>
+                    <div class="flex items-center text-sm font-semibold text-sky-500 mt-auto">
+                        <span>Open in Google Maps</span>
+                        <i data-lucide="chevron-right" class="w-4 h-4 ml-1 group-hover:translate-x-1 transition-transform"></i>
+                    </div>
+                </a>
+
+            </div>
+        </section>
+
+        <!-- 4. Customer Support Section -->
+        <section class="max-w-4xl w-full mx-auto fade-up" style="transition-delay: 200ms;">
+            <div class="bg-gradient-to-br from-slate-900 to-slate-800 rounded-3xl p-10 md:p-14 text-center relative overflow-hidden shadow-2xl shadow-slate-900/20">
+                <!-- Background pattern -->
+                <i data-lucide="activity" class="absolute -right-10 -bottom-10 w-64 h-64 text-slate-700 opacity-20 pointer-events-none"></i>
+                
+                <h3 class="text-2xl md:text-3xl font-bold text-white mb-4 relative z-10">Need Customer Support?</h3>
+                <p class="text-slate-300 mb-8 max-w-lg mx-auto relative z-10">Our dedicated support team is available to assist you with any inquiries regarding our medical devices.</p>
+                
+                <a href="tel:+919035020551" class="inline-flex items-center justify-center gap-3 bg-white text-slate-900 px-8 py-4 rounded-full text-xl font-bold hover:bg-sky-50 transition-colors shadow-lg relative z-10">
+                    <i data-lucide="phone" class="w-6 h-6 text-sky-500"></i>
+                    +91 90350 20551
+                </a>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- 5. Footer -->
+    <footer class="w-full bg-white border-t border-slate-100 py-12 mt-10">
+        <div class="max-w-6xl mx-auto px-6 flex flex-col items-center justify-center text-center">
+            <div class="flex items-center justify-center mb-6 opacity-80 hover:opacity-100 transition-opacity">
+                <img 
+                    src="WhatsApp Image 2026-03-20 at 9.55.31 PM.jpeg" 
+                    alt="Rakshaum Medical Devices Logo" 
+                    class="h-8 w-auto object-contain grayscale"
+                    onerror="this.onerror=null; this.style.display='none';"
+                />
+            </div>
+            
+            <div class="flex gap-6 mb-8 text-sm font-medium text-slate-500">
+                <a href="https://www.rakshaum.com" target="_blank" rel="noreferrer" class="hover:text-sky-500 transition-colors">Website</a>
+                <a href="mailto:gururaj.jadagoudar@rakshaum.com" class="hover:text-sky-500 transition-colors">Email</a>
+                <a href="#contact" class="hover:text-sky-500 transition-colors">Contact</a>
+            </div>
+            
+            <p class="text-slate-400 text-sm">
+                &copy; 2026 Rakshaum Medical Devices. All rights reserved.
+            </p>
+            <p class="text-slate-300 text-xs mt-2">Care Without Compromise.</p>
+            
+            <p class="text-slate-400 text-sm mt-8">
+                Created by <a href="https://neodraftsolutions.github.io/neo/" target="_blank" rel="noreferrer" class="text-sky-500 hover:text-sky-600 font-medium transition-colors">NeoDraft solutions</a>
+            </p>
         </div>
-      </div>
-      
-      <div>
-        <div class="est-result-panel">
-          <span class="est-step-label">Estimated Range</span>
-          <div class="est-price" id="calc-price">₹18L – ₹28L</div>
-          <p style="font-size: 0.9rem; color: var(--text-dark-sec);">Approximate cost based on Hubballi standards.</p>
-          
-          <div class="est-breakdown">
-            <div class="est-row"><span>Design Fee</span><strong id="calc-fee">₹2.5L – ₹4L</strong></div>
-            <div class="est-row"><span>Construction / Materials</span><strong id="calc-const">₹14L – ₹22L</strong></div>
-            <div class="est-row"><span>Timeline</span><strong id="calc-time">4 – 6 months</strong></div>
-          </div>
-          
-          <a href="#" class="est-btn" id="est-whatsapp">Send to WhatsApp for Exact Quote</a>
-        </div>
-      </div>
-    </div>
-  </div>
-</div>
+    </footer>
 
-<!-- 7. CONTACT VIEW -->
-<div id="view-contact" class="view content-view">
-  <a class="btn-back" onclick="navigateTo('view-hero')">← Back to Hub</a>
-  <div class="content-wrapper">
-    <div class="contact-grid">
-      <div>
-        <h2 class="page-title">Let's Build<br><em>Together</em></h2>
-        <p class="page-desc">Share your vision — we'll get back to you within 24 hours.</p>
-        
-        <form id="contact-form" onsubmit="submitForm(event)">
-          <div class="form-group">
-            <label class="form-label">Name</label>
-            <input type="text" id="c-name" class="form-input" required placeholder="John Doe">
-          </div>
-          <div class="form-group">
-            <label class="form-label">Phone</label>
-            <input type="tel" id="c-phone" class="form-input" required placeholder="+91 00000 00000">
-          </div>
-          <div class="form-group">
-            <label class="form-label">Project Details</label>
-            <textarea id="c-msg" class="form-textarea" placeholder="Tell us about location, size, timeline..."></textarea>
-          </div>
-          <button type="submit" class="btn-submit">Send Message via WhatsApp</button>
-        </form>
-      </div>
-      
-      <div style="padding-top: 2rem;">
-        <div class="contact-info-block">
-          <h3>Direct Line</h3>
-          <p><a href="tel:+919738898087" style="color: var(--brown);">+91 97388 98087</a></p>
-        </div>
-        <div class="contact-info-block">
-          <h3>Studio</h3>
-          <p>First Floor, Swastik Central, L-105,<br>Neeligin Rd, New Cotton Market,<br>Deshpande Nagar, Hubballi – 580 029</p>
-        </div>
-        <div class="contact-info-block">
-          <h3>Hours</h3>
-          <p>Mon – Fri: 9:00 AM – 6:00 PM<br>Saturday: 9:00 AM – 2:00 PM</p>
-        </div>
-      </div>
-    </div>
-  </div>
-</div>
+    <!-- Scripts for Logic & Animations -->
+    <script>
+        // 1. Initialize Lucide Icons
+        lucide.createIcons();
 
-<script>
-// ===================== 1. LOADER LOGIC =====================
-window.addEventListener('load', () => {
-  setTimeout(() => {
-    document.getElementById('loader').style.opacity = '0';
-    setTimeout(() => { document.getElementById('loader').style.display = 'none'; }, 1000);
-  }, 3800); // Wait for the A to Z drawing to complete
-});
+        // 2. vCard Generator Function
+        function generateVCard() {
+            const vcard = `BEGIN:VCARD
+VERSION:3.0
+FN:Gururaj Jadagoudar
+ORG:Rakshaum Medical Devices Pvt Ltd
+TITLE:Director - Marketing
+TEL;TYPE=WORK,VOICE:+919448110154
+EMAIL;TYPE=WORK:gururaj.jadagoudar@rakshaum.com
+URL:https://www.rakshaum.com
+ADR;TYPE=WORK:;;S. No: 15/5, 4 & 7, Plot 409, Pune Bangalore Road, Tirumalakoppa;Hubballi;Karnataka;581207;India
+END:VCARD`;
 
-// ===================== 2. THREE.JS 3D BACKGROUND =====================
-const container = document.getElementById('webgl-container');
-const scene = new THREE.Scene();
-// Fog to blend structures into the background
-scene.fog = new THREE.FogExp2(0x050505, 0.02);
+            const blob = new Blob([vcard], { type: 'text/vcard' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = 'Gururaj_Jadagoudar_Rakshaum.vcf';
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
 
-const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 1000);
-camera.position.set(0, 10, 40);
-camera.lookAt(0, 5, 0);
+        // 3. Dual Action Handler (Download & Call)
+        function handlePhoneAction(e) {
+            e.preventDefault();
+            generateVCard();
+            // Short delay to ensure download starts before navigating to tel prompt
+            setTimeout(() => {
+                window.location.href = 'tel:+919448190712';
+            }, 600);
+        }
 
-const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
-renderer.setSize(window.innerWidth, window.innerHeight);
-renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-container.appendChild(renderer.domElement);
+        // 4. Scroll Animation Observer (Makes elements fade in nicely as you scroll)
+        document.addEventListener("DOMContentLoaded", () => {
+            const observerOptions = {
+                root: null,
+                rootMargin: '0px',
+                threshold: 0.15
+            };
 
-// Create an abstract wireframe cityscape
-const group = new THREE.Group();
-const geometry = new THREE.BoxGeometry(1, 1, 1);
-// Edges geometry gives that architectural blueprint look
-const edges = new THREE.EdgesGeometry(geometry);
-const material = new THREE.LineBasicMaterial({ color: 0xA0714F, transparent: true, opacity: 0.3 });
+            const observer = new IntersectionObserver((entries, observer) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('visible');
+                        observer.unobserve(entry.target); // Only animate once
+                    }
+                });
+            }, observerOptions);
 
-for (let i = 0; i < 150; i++) {
-  const line = new THREE.LineSegments(edges, material);
-  const width = Math.random() * 2 + 1;
-  const height = Math.random() * 15 + 2;
-  const depth = Math.random() * 2 + 1;
-  
-  line.scale.set(width, height, depth);
-  line.position.x = (Math.random() - 0.5) * 60;
-  line.position.y = height / 2 - 5;
-  line.position.z = (Math.random() - 0.5) * 60;
-  
-  group.add(line);
-}
-scene.add(group);
-
-// Mouse interaction
-let mouseX = 0;
-let mouseY = 0;
-let targetX = 0;
-let targetY = 0;
-const windowHalfX = window.innerWidth / 2;
-const windowHalfY = window.innerHeight / 2;
-
-document.addEventListener('mousemove', (e) => {
-  mouseX = (e.clientX - windowHalfX) * 0.05;
-  mouseY = (e.clientY - windowHalfY) * 0.05;
-});
-
-window.addEventListener('resize', () => {
-  camera.aspect = window.innerWidth / window.innerHeight;
-  camera.updateProjectionMatrix();
-  renderer.setSize(window.innerWidth, window.innerHeight);
-});
-
-function animate3D() {
-  requestAnimationFrame(animate3D);
-  targetX = mouseX * 0.5;
-  targetY = mouseY * 0.5;
-  
-  // Smoothly rotate the entire city
-  group.rotation.y += 0.002;
-  
-  // Camera reacts to mouse movement
-  camera.position.x += (targetX - camera.position.x) * 0.05;
-  camera.position.y += (-targetY - camera.position.y + 10) * 0.05;
-  camera.lookAt(0, 5, 0);
-  
-  renderer.render(scene, camera);
-}
-animate3D();
-
-// ===================== 3. VIEW TRANSITIONS =====================
-function navigateTo(targetViewId) {
-  const layer = document.getElementById('transition-layer');
-  
-  // Wipe in
-  layer.style.transformOrigin = 'bottom';
-  layer.style.transform = 'scaleY(1)';
-  
-  setTimeout(() => {
-    // Hide all views
-    document.querySelectorAll('.view').forEach(v => {
-      v.classList.remove('active');
-      v.scrollTop = 0; // reset scroll
-    });
-    
-    // Show target view
-    document.getElementById(targetViewId).classList.add('active');
-    
-    // Wipe out
-    layer.style.transformOrigin = 'top';
-    layer.style.transform = 'scaleY(0)';
-  }, 800);
-}
-
-// ===================== 4. HORIZONTAL SCROLL =====================
-const hScroll = document.getElementById('hScroll');
-let isDown = false, startX, scrollLeft;
-hScroll.addEventListener('mousedown', (e) => {
-  isDown = true;
-  hScroll.style.cursor = 'grabbing';
-  startX = e.pageX - hScroll.offsetLeft;
-  scrollLeft = hScroll.scrollLeft;
-});
-hScroll.addEventListener('mouseleave', () => { isDown = false; hScroll.style.cursor = 'pointer'; });
-hScroll.addEventListener('mouseup', () => { isDown = false; hScroll.style.cursor = 'pointer'; });
-hScroll.addEventListener('mousemove', (e) => {
-  if (!isDown) return;
-  e.preventDefault();
-  const x = e.pageX - hScroll.offsetLeft;
-  const walk = (x - startX) * 2;
-  hScroll.scrollLeft = scrollLeft - walk;
-});
-
-// ===================== 5. BEFORE / AFTER SLIDER =====================
-const baSlider = document.getElementById('baSlider');
-const baHandle = document.getElementById('baHandle');
-const baAfter = document.getElementById('baAfter');
-let isSliding = false;
-
-function slide(e) {
-  if (!isSliding) return;
-  const rect = baSlider.getBoundingClientRect();
-  let x = (e.clientX || e.touches[0].clientX) - rect.left;
-  x = Math.max(0, Math.min(x, rect.width));
-  const percent = (x / rect.width) * 100;
-  baHandle.style.left = `${percent}%`;
-  baAfter.style.clipPath = `inset(0 ${100 - percent}% 0 0)`;
-}
-baHandle.addEventListener('mousedown', () => isSliding = true);
-baHandle.addEventListener('touchstart', () => isSliding = true);
-window.addEventListener('mouseup', () => isSliding = false);
-window.addEventListener('touchend', () => isSliding = false);
-window.addEventListener('mousemove', slide);
-window.addEventListener('touchmove', slide);
-
-// ===================== 6. ESTIMATOR LOGIC =====================
-let estState = { type: 'residential', area: 2000, finish: 'standard' };
-const rates = { residential: { standard: 900, premium: 1500, luxury: 2500 }, commercial: { standard: 1100, premium: 1800, luxury: 3000 }, interior: { standard: 600, premium: 1000, luxury: 1800 } };
-const timelines = { standard: '4–6 months', premium: '6–9 months', luxury: '9–14 months' };
-
-function updateEstimator() {
-  const rate = rates[estState.type][estState.finish];
-  const base = estState.area * rate;
-  const low = base * 0.85;
-  const high = base * 1.25;
-  const fee = base * 0.12;
-  
-  const fmt = v => v >= 10000000 ? `₹${(v/10000000).toFixed(1)}Cr` : `₹${Math.round(v/100000)}L`;
-  
-  document.getElementById('calc-price').textContent = `${fmt(low)} – ${fmt(high)}`;
-  document.getElementById('calc-fee').textContent = `${fmt(fee*0.8)} – ${fmt(fee*1.2)}`;
-  document.getElementById('calc-const').textContent = `${fmt(low*0.8)} – ${fmt(high*0.8)}`;
-  document.getElementById('calc-time').textContent = timelines[estState.finish];
-  
-  const msg = `Hi, I used the budget estimator.%0AProject: ${estState.type}, ${estState.area} sqft, ${estState.finish} finish.%0AEstimated range: ${fmt(low)}–${fmt(high)}.%0ACan we discuss this?`;
-  document.getElementById('est-whatsapp').href = `https://wa.me/919738898087?text=${msg}`;
-}
-
-document.querySelectorAll('#opt-type .est-option').forEach(btn => {
-  btn.addEventListener('click', () => { document.querySelectorAll('#opt-type .est-option').forEach(b=>b.classList.remove('active')); btn.classList.add('active'); estState.type = btn.dataset.val; updateEstimator(); });
-});
-document.querySelectorAll('#opt-finish .est-option').forEach(btn => {
-  btn.addEventListener('click', () => { document.querySelectorAll('#opt-finish .est-option').forEach(b=>b.classList.remove('active')); btn.classList.add('active'); estState.finish = btn.dataset.val; updateEstimator(); });
-});
-document.querySelectorAll('#opt-services .est-option').forEach(btn => {
-  btn.addEventListener('click', () => { btn.classList.toggle('active'); }); // pure visual for now
-});
-
-const areaRange = document.getElementById('area-range');
-areaRange.addEventListener('input', (e) => {
-  estState.area = e.target.value;
-  document.getElementById('area-val').textContent = parseInt(e.target.value).toLocaleString() + ' Sq.Ft';
-  updateEstimator();
-});
-updateEstimator();
-
-// ===================== 7. CONTACT FORM LOGIC =====================
-function submitForm(e) {
-  e.preventDefault();
-  const name = document.getElementById('c-name').value;
-  const phone = document.getElementById('c-phone').value;
-  const msg = document.getElementById('c-msg').value;
-  const text = `Hello Ar. Srinivas Habib,%0A%0A*Name:* ${name}%0A*Phone:* ${phone}%0A*Details:* ${msg}`;
-  window.open(`https://wa.me/919738898087?text=${text}`, '_blank');
-}
-</script>
+            const fadeElements = document.querySelectorAll('.fade-up');
+            fadeElements.forEach(el => observer.observe(el));
+            
+            // Trigger the hero section immediately
+            setTimeout(() => {
+                const firstElement = document.querySelector('.fade-up');
+                if(firstElement) firstElement.classList.add('visible');
+            }, 50);
+        });
+    </script>
 </body>
 </html>
